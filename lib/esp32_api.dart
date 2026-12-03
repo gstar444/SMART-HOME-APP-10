@@ -150,8 +150,8 @@ abstract interface class LocalBoard implements Listenable {
   bool get loaded;
   String? get error;
   bool get isAuthError;
-  Future<String?> findUrl();
   bool get hasToken;
+  Future<String?> findUrl();
 
   /// Id of the board this link talks to ('' until known).
   String get boardId;
@@ -271,6 +271,7 @@ class Esp32Controller extends ChangeNotifier
   Tr get _tr => Tr.of(_settings.value);
 
   // ------------------------------------------------------------ token
+
   Future<void> _loadToken() async {
     _token = await _store.boardToken(_settings.value.device.tokenKey);
   }

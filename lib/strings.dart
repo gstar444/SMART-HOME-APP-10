@@ -61,6 +61,10 @@ class Tr {
   String get deviceName => _t('डिवाइस का नाम', 'Device name');
   String get deviceUrl => _t('ESP32 URL या IP', 'ESP32 URL or IP');
   String get searchDevice => _t('खोजें', 'Search');
+  String get noTokenSaved => _t(
+    'पहले बोर्ड का token सेव करें (Settings → Boards)।',
+    'Save the board token first (Settings → Boards).',
+  );
   String get deviceNotFound => _t(
     'ESP32 नहीं मिला। IP हाथ से डालें।',
     'ESP32 not found. Enter the IP manually.',
