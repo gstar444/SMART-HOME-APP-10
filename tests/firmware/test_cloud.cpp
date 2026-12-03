@@ -11,6 +11,8 @@
 #include "WiFiClientSecure.h"
 #include "automation.h"
 #include "ca_roots.h"
+#include "sha256.h"
+#include "core_logic.h"
 #include "cloud.h"
 #include "config_store.h"
 #include "devices.h"
@@ -43,6 +45,12 @@ static void configureBoard(const char* provider, bool enable = true) {
   copyStr(cfg.mqtt.homeId, sizeof(cfg.mqtt.homeId), "myhome");
   cfg.mqtt.enabled = enable; cfg.mqtt.port = 8883;
   copyStr(cfg.wifi.password, sizeof(cfg.wifi.password), "wifi-secret-123");
+  {
+    uint8_t d[32];
+    sha256((const uint8_t*)"test-token", 10, d);
+    toHex(d, 32, cfg.auth.tokenHash);
+    cfg.auth.claimed = true;
+  }
 }
 static void addDev(const char* json) {
   JsonDocument b; deserializeJson(b, String(json)); CfgDevice d;
@@ -87,7 +95,7 @@ static Ack send(const std::string& payload, const std::string& topic = CMD, bool
   return a;
 }
 static std::string cmd(const char* id, const char* op, const char* rest = "") {
-  return std::string("{\"v\":1,\"id\":\"") + id + "\",\"op\":\"" + op + "\"" + (rest[0] ? "," : "") + rest + "}";
+  return std::string("{\"v\":1,\"id\":\"") + id + "\",\"op\":\"" + op + "\",\"token\":\"test-token\"" + (rest[0] ? "," : "") + rest + "}";
 }
 
 static void test_connection_and_ca() {
