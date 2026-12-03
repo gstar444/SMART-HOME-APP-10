@@ -66,12 +66,7 @@ static bool authorized() {
   bool ok = false;
   String h = server.header("Authorization");
   if (h.length() > 7 && h.startsWith("Bearer ")) {
-    const char* tok = h.c_str() + 7;
-    if (validTokenText(tok)) {
-      uint8_t digest[32], stored[32];
-      sha256((const uint8_t*)tok, strlen(tok), digest);
-      ok = fromHex(cfg.auth.tokenHash, stored, 32) && ctEqual(digest, stored, 32);   // constant time
-    }
+    ok = tokenMatches(h.c_str() + 7, cfg.auth.tokenHash);   // constant time
   }
   if (!ok) { authLimiter.fail(now); sendErr(401, "unauthorized"); return false; }
   authLimiter.success();

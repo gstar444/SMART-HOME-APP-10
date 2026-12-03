@@ -12,6 +12,7 @@
 #include "automation.h"
 #include "ca_roots.h"
 #include "config_store.h"
+#include "core_logic.h"
 #include "devices.h"
 #include "net.h"
 #include "snapshot.h"
@@ -161,6 +162,12 @@ static void handleCommand(const char* payload, size_t len) {
   if (deserializeJson(doc, payload, len)) return;             // not JSON: nothing to acknowledge
   const char* id = doc["id"].is<const char*>() ? doc["id"].as<const char*>() : "";
   if (!validCmdId(id)) return;
+  // Token के बिना कोई कमांड नहीं चलता (REST की तरह, उसी hash से)।
+  const char* tok = doc["token"].is<const char*>() ? doc["token"].as<const char*>() : "";
+  if (!cfg.auth.claimed || !tokenMatches(tok, cfg.auth.tokenHash)) {
+    sendAck(id, "not_authorized", false);
+    return;
+  }
 
   int pos = dedupe.find(id);
   if (pos >= 0) {                                              // broker re-delivery or app retry: never run twice
