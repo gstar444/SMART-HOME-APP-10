@@ -47,7 +47,8 @@ static void configureBoard(const char* provider, bool enable = true) {
   copyStr(cfg.wifi.password, sizeof(cfg.wifi.password), "wifi-secret-123");
   {
     uint8_t d[32];
-    sha256((const uint8_t*)"test-token", 10, d);
+    static const char kTok[] = "test-token-0123456789abcdefghijklmnop";
+    sha256((const uint8_t*)kTok, sizeof(kTok) - 1, d);
     toHex(d, 32, cfg.auth.tokenHash);
     cfg.auth.claimed = true;
   }
@@ -95,7 +96,7 @@ static Ack send(const std::string& payload, const std::string& topic = CMD, bool
   return a;
 }
 static std::string cmd(const char* id, const char* op, const char* rest = "") {
-  return std::string("{\"v\":1,\"id\":\"") + id + "\",\"op\":\"" + op + "\",\"token\":\"test-token\"" + (rest[0] ? "," : "") + rest + "}";
+  return std::string("{\"v\":1,\"id\":\"") + id + "\",\"op\":\"" + op + "\",\"token\":\"test-token-0123456789abcdefghijklmnop\"" + (rest[0] ? "," : "") + rest + "}";
 }
 
 static void test_connection_and_ca() {
