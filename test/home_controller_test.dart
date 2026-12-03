@@ -48,6 +48,8 @@ class FakeLocal extends ChangeNotifier implements LocalBoard {
   @override
   bool get hasToken => true;
   @override
+  String? get token => 'test-token';
+  @override
   String get boardId => _state?.board ?? '';
   @override
   String? get recoveryCode => null;

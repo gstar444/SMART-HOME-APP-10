@@ -151,6 +151,7 @@ abstract interface class LocalBoard implements Listenable {
   String? get error;
   bool get isAuthError;
   bool get hasToken;
+  String? get token;
   Future<String?> findUrl();
 
   /// Id of the board this link talks to ('' until known).
@@ -258,6 +259,8 @@ class Esp32Controller extends ChangeNotifier
   bool _authFailed = false;
   @override
   bool get hasToken => _token != null && _token!.isNotEmpty;
+  @override
+  String? get token => _token;
   @override
   bool isBusy(String key) => _pending.contains(key);
 

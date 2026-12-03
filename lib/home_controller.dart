@@ -376,8 +376,9 @@ class HomeController extends ChangeNotifier {
       _onSource();
     }
     // Token के बिना कोई भी cloud कमांड नहीं भेजा जाता।
-    if (!local.hasToken) return Future.value(_tr.noTokenSaved);
-    final ack = await mqtt.send(board, body);
+    final tok = local.token;
+    if (tok == null || tok.isEmpty) return Future.value(_tr.noTokenSaved);
+    final ack = await mqtt.send(board, {...body, 'token': tok});
     if (busyKey != null) _pending.remove(busyKey);
     return ack.ok ? null : _tr.boardError(ack.error);
   }
