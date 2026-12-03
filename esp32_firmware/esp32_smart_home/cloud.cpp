@@ -140,7 +140,6 @@ static const char* execDeviceUpdate(JsonDocument& d) {
 }
 
 static const char* execute(JsonDocument& d) {
-  if ((d["v"] | 0) != 1) return "bad_version";
   const char* op = d["op"].is<const char*>() ? d["op"].as<const char*>() : "";
   if (!strcmp(op, "set")) return execSet(d);
   if (!strcmp(op, "scene")) return devRunScene(d["scene"].is<const char*>() ? d["scene"].as<const char*>() : "", true);
@@ -162,6 +161,11 @@ static void handleCommand(const char* payload, size_t len) {
   if (deserializeJson(doc, payload, len)) return;             // not JSON: nothing to acknowledge
   const char* id = doc["id"].is<const char*>() ? doc["id"].as<const char*>() : "";
   if (!validCmdId(id)) return;
+  // Protocol version पहले (गलत बनावट वाला कमांड token तक न पहुँचे)।
+  if ((doc["v"] | 0) != 1) {
+    sendAck(id, "bad_version", false);
+    return;
+  }
   // Token के बिना कोई कमांड नहीं चलता (REST की तरह, उसी hash से)।
   const char* tok = doc["token"].is<const char*>() ? doc["token"].as<const char*>() : "";
   if (!cfg.auth.claimed || !tokenMatches(tok, cfg.auth.tokenHash)) {
