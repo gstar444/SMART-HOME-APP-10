@@ -1,6 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import 'auth_gate.dart';
+import 'home_controller.dart';
+import 'secure_storage.dart';
+
 import 'package:google_sign_in/google_sign_in.dart';
 
 import 'settings.dart';
@@ -300,6 +306,18 @@ class _LoginPageState extends State<LoginPage> {
       await FirebaseAuth.instance.signInWithCredential(
         GoogleAuthProvider.credential(idToken: account.authentication.idToken),
       );
+      if (mounted) {
+        Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+          MaterialPageRoute<void>(
+            builder: (_) => AuthGate(
+              settings: widget.settings,
+              store: context.read<SecureStore>(),
+              home: context.read<HomeController>(),
+            ),
+          ),
+          (_) => false,
+        );
+      }
     } catch (e) {
       if (mounted) setState(() => _error = _msg(e, l));
     } finally {
