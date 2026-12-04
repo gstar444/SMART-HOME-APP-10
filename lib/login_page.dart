@@ -13,14 +13,14 @@ import 'settings.dart';
 
 import 'forgot_page.dart';
 
-const Color _bg = Color(0xFF121212);
-const Color _fieldBg = Color(0xFF232129);
-const Color _accent = Color(0xFFD0BCFF);
-const Color _onAccent = Color(0xFF381E72);
-const Color _muted = Color(0xFFCAC4D0);
-const Color _text = Color(0xFFE6E1E5);
-const Color _danger = Color(0xFFF2B8B5);
-const Color _ok = Color(0xFF9FD8A6);
+const Color _bg = Color(0xFFFFFFFF);
+const Color _fieldBg = Color(0xFFF3EDF7);
+const Color _accent = Color(0xFF6750A4);
+const Color _onAccent = Color(0xFFFFFFFF);
+const Color _muted = Color(0xFF49454F);
+const Color _text = Color(0xFF1C1B1F);
+const Color _danger = Color(0xFFB3261E);
+const Color _ok = Color(0xFF1B7F3B);
 
 String _t(bool hindi, String hi, String en) => hindi ? hi : en;
 
