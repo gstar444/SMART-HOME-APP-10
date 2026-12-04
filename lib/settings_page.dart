@@ -359,6 +359,24 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(height: 16),
+              ListTile(
+                leading: const Icon(Icons.cloud_outlined),
+                title: Text(tr.mqttSettings),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const CloudSettingsPage(),
+                  ),
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.logout, color: Colors.red),
+                title: Text(
+                  tr.logoutLabel,
+                  style: const TextStyle(color: Colors.red),
+                ),
+                onTap: () => FirebaseAuth.instance.signOut(),
+              ),
             ],
           ),
         );
