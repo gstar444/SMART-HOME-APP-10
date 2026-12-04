@@ -656,11 +656,24 @@ class Esp32Controller extends ChangeNotifier
   /// Returns a URL like http://192.168.0.110/, or null if nothing answers.
   @override
   Future<String?> findUrl() async {
-    final racers = <Future<String?>>[
-      _discoverByMdns(),
-      _scanSubnet(_settings.value.activeUrl),
-    ];
+    // 1) सेव IP सबसे पहले (सबसे तेज़)।
+    final saved = _settings.value.activeUrl;
+    if (await _isBoard(saved)
+        .timeout(const Duration(milliseconds: 800), onTimeout: () => false)) {
+      return saved;
+    }
+    // 2) फ़ोन के network पर समानांतर खोज, पहला सही जवाब।
+    final racers = <Future<String?>>[_discoverByMdns(), _scanSubnet(saved)];
     final found = await _firstNonNull(racers);
+    // 3) मिला तो सेव करें, ताकि अगली बार तुरंत मिले।
+    if (found != null && found != saved) {
+      final cur = _settings.value;
+      final updatedDevices = [
+        for (final d in cur.devices)
+          d.url == saved ? d.copyWith(url: found) : d,
+      ];
+      await _settings.update(cur.copyWith(devices: updatedDevices));
+    }
     return found;
   }
 
