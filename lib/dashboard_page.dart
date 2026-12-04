@@ -1276,24 +1276,19 @@ class _BackdropState extends State<_Backdrop> {
   Widget build(BuildContext context) {
     final bg = _bg;
     final photo = bg?.photoPath;
-    // Light/Dark: पूरा सादा रंग। photo या preset तभी, जब आपने Settings में चुना हो।
-    final plain = widget.dark
-        ? const Color(0xFF000000)
-        : const Color(0xFFFFFFFF);
-    final Widget background = photo != null
-        ? Stack(
-            fit: StackFit.expand,
-            children: [
-              Image.file(File(photo), fit: BoxFit.cover),
-              ColoredBox(color: Colors.black.withValues(alpha: bg!.dim)),
-            ],
-          )
-        : (bg?.preset != null
-              ? PresetBg(preset: bg!.preset)
-              : ColoredBox(color: plain));
     return Stack(
       children: [
-        Positioned.fill(child: background),
+        Positioned.fill(
+          child: photo != null
+              ? Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.file(File(photo), fit: BoxFit.cover),
+                    ColoredBox(color: Colors.black.withValues(alpha: bg!.dim)),
+                  ],
+                )
+              : PresetBg(preset: bg?.preset ?? BgPreset.aurora),
+        ),
         widget.child,
       ],
     );
