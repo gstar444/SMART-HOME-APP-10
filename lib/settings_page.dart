@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
 
 import 'boards_page.dart';
@@ -48,6 +49,32 @@ class SettingsPage extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.only(bottom: 32),
             children: [
+              if (FirebaseAuth.instance.currentUser != null) ...[
+                Card(
+                  child: ListTile(
+                    leading: CircleAvatar(
+                      child: Text(
+                        (FirebaseAuth.instance.currentUser!.displayName ?? 'A')
+                                .isEmpty
+                            ? 'A'
+                            : FirebaseAuth.instance.currentUser!.displayName![0]
+                                  .toUpperCase(),
+                      ),
+                    ),
+                    title: Text(
+                      (FirebaseAuth.instance.currentUser!.displayName ?? '')
+                              .trim()
+                              .isEmpty
+                          ? '—'
+                          : FirebaseAuth.instance.currentUser!.displayName!,
+                    ),
+                    subtitle: Text(
+                      FirebaseAuth.instance.currentUser!.email ?? '',
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
               _Section(tr.sectionGeneral),
               if (espController != null)
                 ListTile(
