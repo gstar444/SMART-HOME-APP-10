@@ -8,10 +8,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
 
 import 'boards_page.dart';
-import 'setup_page.dart';
-import 'account_panel.dart';
 import 'login_page.dart';
-import 'secure_storage.dart';
 import 'background_page.dart';
 import 'cloud_settings_page.dart';
 import 'dashboard_widgets.dart';
