@@ -750,7 +750,9 @@ class _DashboardPageState extends State<DashboardPage> {
             tooltip: tr.switchDevice,
             icon: Icon(
               Icons.devices_other_outlined,
-              color: Theme.of(context).colorScheme.onSurface,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? Colors.white
+                  : const Color(0xFF1C1B1F),
             ),
             onSelected: (i) => _sc.update(s.copyWith(activeDevice: i)),
             itemBuilder: (_) => [
@@ -767,7 +769,9 @@ class _DashboardPageState extends State<DashboardPage> {
           tooltip: tr.refresh,
           icon: Icon(
             Icons.refresh,
-            color: Theme.of(context).colorScheme.onSurface,
+            color: Theme.of(context).brightness == Brightness.dark
+                ? Colors.white
+                : const Color(0xFF1C1B1F),
           ),
           onPressed: _esp.refresh,
         ),
@@ -776,20 +780,27 @@ class _DashboardPageState extends State<DashboardPage> {
           tooltip: tr.wifiSettings,
           icon: Icon(
             _esp.online ? Icons.wifi : Icons.wifi_off,
-            color: Theme.of(context).colorScheme.onSurface,
+            color: Theme.of(context).brightness == Brightness.dark
+                ? Colors.white
+                : const Color(0xFF1C1B1F),
           ),
           onPressed: _openWifi,
         ),
         IconButton(
           visualDensity: VisualDensity.compact,
           tooltip: tr.cloudIconTip,
-          icon: Icon(switch (_esp.mqtt.phase) {
-            MqttPhase.connected => Icons.cloud_done_outlined,
-            MqttPhase.connecting ||
-            MqttPhase.reconnecting => Icons.cloud_sync_outlined,
-            MqttPhase.failed => Icons.cloud_off_outlined,
-            MqttPhase.disabled => Icons.cloud_outlined,
-          }),
+          icon: Icon(
+            color: Theme.of(context).brightness == Brightness.dark
+                ? Colors.white
+                : const Color(0xFF1C1B1F),
+            switch (_esp.mqtt.phase) {
+              MqttPhase.connected => Icons.cloud_done_outlined,
+              MqttPhase.connecting ||
+              MqttPhase.reconnecting => Icons.cloud_sync_outlined,
+              MqttPhase.failed => Icons.cloud_off_outlined,
+              MqttPhase.disabled => Icons.cloud_outlined,
+            },
+          ),
           onPressed: _openCloud,
         ),
         IconButton(
@@ -797,7 +808,9 @@ class _DashboardPageState extends State<DashboardPage> {
           tooltip: tr.settings,
           icon: Icon(
             Icons.tune,
-            color: Theme.of(context).colorScheme.onSurface,
+            color: Theme.of(context).brightness == Brightness.dark
+                ? Colors.white
+                : const Color(0xFF1C1B1F),
           ),
           onPressed: _openSettings,
         ),
