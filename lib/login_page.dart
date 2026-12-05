@@ -25,8 +25,6 @@ const Color _text = Color(0xFF1C1B1F);
 const Color _danger = Color(0xFFB3261E);
 const Color _ok = Color(0xFF1B7F3B);
 
-String _t(bool hindi, String hi, String en) => hindi ? hi : en;
-
 class _L {
   const _L(this.h);
   final bool h;
@@ -55,6 +53,26 @@ class _LoginPageState extends State<LoginPage> {
   bool _busy = false;
   bool _obscure = true;
   bool _awaitingVerify = false;
+  DateTime? _verifyStart;
+  Timer? _verifyTimer;
+  String _verifyState = 'waiting'; // waiting | verified | timeout
+  static const Duration _verifyWindow = Duration(minutes: 5);
+
+  void _startVerifyTimer() {
+    _verifyStart = DateTime.now();
+    _verifyState = 'waiting';
+    _verifyTimer?.cancel();
+    _verifyTimer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) return t.cancel();
+      if (DateTime.now().difference(_verifyStart!) >= _verifyWindow) {
+        t.cancel();
+        _set(() => _verifyState = 'timeout');
+      } else {
+        _set(() {});
+      }
+    });
+  }
+
   String? _error;
   String? _info;
 
@@ -236,6 +254,7 @@ class _LoginPageState extends State<LoginPage> {
       await FirebaseAuth.instance.signOut();
       _set(() {
         _awaitingVerify = true;
+        _startVerifyTimer();
         _info = l.t(
           'ईमेल पर verification लिंक भेजा गया है। लिंक पर क्लिक करें, फिर "मैंने verify कर लिया" दबाएँ।',
           'A verification link was sent to your email. Click it, then press "I have verified".',
@@ -262,21 +281,11 @@ class _LoginPageState extends State<LoginPage> {
       );
       await cred.user?.reload();
       if (cred.user?.emailVerified ?? false) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                _t(
-                  widget.settings.value.hindi,
-                  'आपका अकाउंट बन चुका है',
-                  'Your account has been created',
-                ),
-              ),
-            ),
-          );
-        }
+        // यूज़रनेम पक्का करें, फिर सफलता बॉक्स दिखाएँ।
+        await _reservePendingUsername(cred.user!);
+        _verifyTimer?.cancel();
         _set(() {
-          _awaitingVerify = false;
+          _verifyState = 'verified';
           _info = null;
         });
       } else {
@@ -549,16 +558,123 @@ class _LoginPageState extends State<LoginPage> {
     _primary(l.t('लॉगिन करें', 'Sign in'), () => _login(l)),
   ];
 
+  Widget _statusBox({
+    required bool ok,
+    required String title,
+    required List<String> lines,
+    required String button,
+    required VoidCallback onButton,
+  }) {
+    final c = ok ? const Color(0xFF1B7F3B) : const Color(0xFFB3261E);
+    return Column(
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: c, width: 1.5),
+          ),
+          child: Column(
+            children: [
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: c),
+                child: Icon(
+                  ok ? Icons.check : Icons.close,
+                  color: Colors.white,
+                  size: 36,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                title,
+                style: TextStyle(
+                  color: c,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 8),
+              for (final line in lines)
+                Text(
+                  line,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: _muted, fontSize: 13),
+                ),
+              const SizedBox(height: 16),
+              _primary(button, onButton),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   List<Widget> _signupFields(_L l) {
     if (_awaitingVerify) {
+      final left = _verifyStart == null
+          ? _verifyWindow
+          : _verifyWindow - DateTime.now().difference(_verifyStart!);
+      final mins = left.inSeconds.clamp(0, 999999) ~/ 60;
+      final secs = left.inSeconds.clamp(0, 999999) % 60;
+      final timeStr =
+          '${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
+      if (_verifyState == 'timeout') {
+        return [
+          _statusBox(
+            ok: false,
+            title: l.t('समय समाप्त', 'Time is up'),
+            lines: [
+              l.t('आपका अकाउंट नहीं बना।', 'Your account was not created.'),
+              l.t('ईमेल verify नहीं हुआ।', 'Your email was not verified.'),
+            ],
+            button: l.t('फिर से कोशिश करें', 'Try again'),
+            onButton: () => _set(() {
+              _awaitingVerify = false;
+              _verifyTimer?.cancel();
+            }),
+          ),
+        ];
+      }
+      if (_verifyState == 'verified') {
+        return [
+          _statusBox(
+            ok: true,
+            title: l.t(
+              'अकाउंट सफलतापूर्वक बन गया है',
+              'Account created successfully',
+            ),
+            lines: [
+              l.t(
+                'आपका ईमेल verify हो गया है। अब लॉगिन करें।',
+                'Your email is verified. Now sign in.',
+              ),
+            ],
+            button: l.t('लॉगिन पेज पर जाएँ', 'Go to sign-in'),
+            onButton: () => _set(() {
+              _awaitingVerify = false;
+              _tab = 0;
+              _verifyTimer?.cancel();
+            }),
+          ),
+        ];
+      }
       return [
         Text(
           l.t(
-            'ईमेल पर लिंक भेजा गया है। लिंक पर क्लिक करके यहाँ लौटें।',
-            'We sent a link to your email. Click it, then come back here.',
+            'verification लिंक आपके ईमेल पर भेजा गया है।',
+            'A verification link was sent to your email.',
           ),
           textAlign: TextAlign.center,
           style: const TextStyle(color: _muted, fontSize: 13),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          '${l.t('यूज़रनेम इस समय तक आपके लिए रखा गया है', 'Your username is held for')}: $timeStr ${l.t('मिनट बाकी', 'min left')}',
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: _accent, fontSize: 13),
         ),
         const SizedBox(height: 14),
         _primary(
