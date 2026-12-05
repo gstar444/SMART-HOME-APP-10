@@ -4,11 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:provider/provider.dart';
-
 import 'boards_page.dart';
-import 'login_page.dart';
 import 'background_page.dart';
 import 'cloud_settings_page.dart';
 import 'dashboard_widgets.dart';
@@ -25,8 +21,6 @@ import 'web_page.dart';
 import 'wifi_page.dart';
 
 /// Order in which control groups are shown. Unknown groups follow after these.
-String _pt(SettingsController sc, String hi, String en) =>
-    sc.value.hindi ? hi : en;
 
 const List<String> _groupOrder = ['Lighting', 'Climate', 'Security', 'Scenes'];
 
