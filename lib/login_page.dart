@@ -167,6 +167,18 @@ class _LoginPageState extends State<LoginPage> {
           );
         });
       }
+      if (user != null && user.emailVerified && mounted) {
+        Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+          MaterialPageRoute<void>(
+            builder: (_) => AuthGate(
+              settings: widget.settings,
+              store: context.read<SecureStore>(),
+              home: context.read<HomeController>(),
+            ),
+          ),
+          (_) => false,
+        );
+      }
     });
   }
 
