@@ -1,5 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -376,6 +379,48 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
+  // यूज़रनेम की स्थिति: null (कुछ नहीं), 'checking', 'ok', 'taken'.
+  String? _usernameState;
+  Timer? _usernameTimer;
+
+  void _checkUsername(String raw) {
+    _usernameTimer?.cancel();
+    final u = raw.trim().toLowerCase();
+    if (!_usernameRe.hasMatch(u)) {
+      _set(() => _usernameState = null);
+      return;
+    }
+    _set(() => _usernameState = 'checking');
+    _usernameTimer = Timer(const Duration(milliseconds: 500), () async {
+      final snap = await FirebaseFirestore.instance
+          .collection('usernames')
+          .doc(u)
+          .get();
+      if (!mounted) return;
+      _set(() => _usernameState = snap.exists ? 'taken' : 'ok');
+    });
+  }
+
+  Widget? _usernameSuffix(_L l) {
+    switch (_usernameState) {
+      case 'ok':
+        return const Icon(Icons.check_circle, color: Color(0xFF1B7F3B));
+      case 'taken':
+        return const Icon(Icons.cancel, color: Color(0xFFB3261E));
+      case 'checking':
+        return const Padding(
+          padding: EdgeInsets.all(12),
+          child: SizedBox(
+            width: 16,
+            height: 16,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        );
+      default:
+        return null;
+    }
+  }
+
   Widget _field({
     required String label,
     required TextEditingController controller,
@@ -383,6 +428,8 @@ class _LoginPageState extends State<LoginPage> {
     TextInputType? type,
     bool password = false,
     String? hint,
+    Widget? suffix,
+    ValueChanged<String>? onChanged,
   }) {
     OutlineInputBorder border(Color c, double w) => OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
@@ -393,6 +440,7 @@ class _LoginPageState extends State<LoginPage> {
       child: TextField(
         controller: controller,
         enabled: !_busy,
+        onChanged: onChanged,
         keyboardType: type,
         obscureText: password && _obscure,
         style: const TextStyle(color: _text, fontSize: 15),
@@ -413,7 +461,7 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                   onPressed: () => _set(() => _obscure = !_obscure),
                 )
-              : null,
+              : suffix,
           filled: true,
           fillColor: _fieldBg,
           contentPadding: const EdgeInsets.symmetric(
@@ -514,6 +562,8 @@ class _LoginPageState extends State<LoginPage> {
         controller: _username,
         icon: Icons.alternate_email,
         hint: 'ashish_home',
+        suffix: _usernameSuffix(l),
+        onChanged: _checkUsername,
       ),
       _field(
         label: l.t('पासवर्ड बनाएँ', 'Create password'),
