@@ -822,7 +822,10 @@ class _DashboardPageState extends State<DashboardPage> {
         if (s.devices.length > 1)
           PopupMenuButton<int>(
             tooltip: tr.switchDevice,
-            icon: const Icon(Icons.devices_other_outlined),
+            icon: Icon(
+              Icons.devices_other_outlined,
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
             onSelected: (i) => _sc.update(s.copyWith(activeDevice: i)),
             itemBuilder: (_) => [
               for (var i = 0; i < s.devices.length; i++)
@@ -836,13 +839,19 @@ class _DashboardPageState extends State<DashboardPage> {
         IconButton(
           visualDensity: VisualDensity.compact,
           tooltip: tr.refresh,
-          icon: const Icon(Icons.refresh),
+          icon: Icon(
+            Icons.refresh,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
           onPressed: _esp.refresh,
         ),
         IconButton(
           visualDensity: VisualDensity.compact,
           tooltip: tr.wifiSettings,
-          icon: Icon(_esp.online ? Icons.wifi : Icons.wifi_off),
+          icon: Icon(
+            _esp.online ? Icons.wifi : Icons.wifi_off,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
           onPressed: _openWifi,
         ),
         IconButton(
@@ -860,7 +869,10 @@ class _DashboardPageState extends State<DashboardPage> {
         IconButton(
           visualDensity: VisualDensity.compact,
           tooltip: tr.settings,
-          icon: const Icon(Icons.tune),
+          icon: Icon(
+            Icons.tune,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
           onPressed: _openSettings,
         ),
       ],
