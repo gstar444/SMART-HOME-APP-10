@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
+import 'account_panel.dart';
+
 import 'login_page.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
 
 import 'boards_page.dart';
@@ -53,28 +56,32 @@ class SettingsPage extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 32),
             children: [
               if (FirebaseAuth.instance.currentUser != null) ...[
-                Card(
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      child: Text(
-                        (FirebaseAuth.instance.currentUser!.displayName ?? 'A')
-                                .isEmpty
-                            ? 'A'
-                            : FirebaseAuth.instance.currentUser!.displayName![0]
-                                  .toUpperCase(),
+                FutureBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                  future: FirebaseFirestore.instance
+                      .collection('users')
+                      .doc(FirebaseAuth.instance.currentUser!.uid)
+                      .get(),
+                  builder: (context, snap) {
+                    final u = FirebaseAuth.instance.currentUser!;
+                    final username =
+                        (snap.data?.data()?['username'] as String?) ?? '';
+                    final name = (u.displayName ?? '').trim();
+                    return Card(
+                      child: ListTile(
+                        leading: CircleAvatar(
+                          child: Text(
+                            name.isEmpty ? 'A' : name[0].toUpperCase(),
+                          ),
+                        ),
+                        title: Text(name.isEmpty ? '—' : name),
+                        subtitle: Text(
+                          '${username.isEmpty ? '' : '@$username · '}${u.email ?? ''}',
+                        ),
+                        trailing: const Icon(Icons.edit_outlined),
+                        onTap: () => startUsernameChange(context, u),
                       ),
-                    ),
-                    title: Text(
-                      (FirebaseAuth.instance.currentUser!.displayName ?? '')
-                              .trim()
-                              .isEmpty
-                          ? '—'
-                          : FirebaseAuth.instance.currentUser!.displayName!,
-                    ),
-                    subtitle: Text(
-                      FirebaseAuth.instance.currentUser!.email ?? '',
-                    ),
-                  ),
+                    );
+                  },
                 ),
                 const SizedBox(height: 8),
               ],
