@@ -331,37 +331,6 @@ class SettingsPage extends StatelessWidget {
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
-              const SizedBox(height: 12),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    icon: const Icon(Icons.restore),
-                    label: Text(tr.resetAll),
-                    onPressed: () async {
-                      final ok = await showDialog<bool>(
-                        context: context,
-                        builder: (ctx) => AlertDialog(
-                          title: Text(tr.resetAll),
-                          content: Text(tr.resetConfirm),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(ctx, false),
-                              child: Text(tr.cancel),
-                            ),
-                            FilledButton(
-                              onPressed: () => Navigator.pop(ctx, true),
-                              child: Text(tr.ok),
-                            ),
-                          ],
-                        ),
-                      );
-                      if (ok == true) await controller.reset();
-                    },
-                  ),
-                ),
-              ),
               const SizedBox(height: 16),
               ListTile(
                 leading: const Icon(Icons.cloud_outlined),
