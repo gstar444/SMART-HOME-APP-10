@@ -728,77 +728,12 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   // ------------------------------------------------------------- sections
-  void _openAccount() {
-    final user = FirebaseAuth.instance.currentUser;
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (user != null) ...[
-              AccountHeader(user: user),
-              ListTile(
-                leading: const Icon(Icons.badge_outlined),
-                title: Text(_pt(_sc, 'यूज़रनेम बदलें', 'Change username')),
-                subtitle: const Text('नया यूज़रनेम चुनें, पुराना तुरंत बंद'),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  startUsernameChange(context, user);
-                },
-              ),
-            ],
-            const Divider(),
-            ListTile(
-              leading: const Icon(Icons.cloud_outlined),
-              title: Text(_pt(_sc, 'MQTT सेटिंग', 'MQTT settings')),
-              subtitle: Text(
-                _pt(
-                  _sc,
-                  'एक बार भरें, अपने आप सेव रहेगी',
-                  'Set once, saved automatically',
-                ),
-              ),
-              onTap: () {
-                Navigator.pop(ctx);
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => SetupPage(
-                      store: context.read<SecureStore>(),
-                      settings: _sc,
-                    ),
-                  ),
-                );
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.logout),
-              title: Text(_pt(_sc, 'लॉग आउट', 'Log out')),
-              onTap: () async {
-                Navigator.pop(ctx);
-                final nav = Navigator.of(context, rootNavigator: true);
-                await FirebaseAuth.instance.signOut();
-                nav.pushAndRemoveUntil(
-                  MaterialPageRoute<void>(
-                    builder: (_) => LoginPage(settings: _sc),
-                  ),
-                  (_) => false,
-                );
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _topBar(Tr tr) {
     final s = _s;
     return Row(
       children: [
         GestureDetector(
-          onTap: _openAccount,
+          onTap: () => _esp.refresh(),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: Image.asset(
