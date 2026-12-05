@@ -101,6 +101,16 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
       await _reservePendingUsername(FirebaseAuth.instance.currentUser!);
       _verifyTimer?.cancel();
       _set(() => _verifyState = 'verified');
+      // सफलता बॉक्स कुछ सेकंड दिखे, फिर अपने आप लॉगिन पेज पर।
+      Timer(const Duration(seconds: 2), () {
+        if (!mounted) return;
+        _set(() {
+          _awaitingVerify = false;
+          _verifyState = 'waiting';
+          _tab = 0;
+          _info = null;
+        });
+      });
     }
   }
 
