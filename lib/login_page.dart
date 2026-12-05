@@ -42,7 +42,7 @@ class LoginPage extends StatefulWidget {
   State<LoginPage> createState() => _LoginPageState();
 }
 
-class _LoginPageState extends State<LoginPage> {
+class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _username = TextEditingController();
@@ -79,10 +79,35 @@ class _LoginPageState extends State<LoginPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        _awaitingVerify &&
+        _verifyState == 'waiting') {
+      _autoCheckVerified();
+    }
+  }
+
+  // verify हुआ है या नहीं, बिना बटन के जाँचें (ऐप वापस आने पर और हर 3 सेकंड)।
+  Future<void> _autoCheckVerified() async {
+    final u = FirebaseAuth.instance.currentUser;
+    await u?.reload();
+    final verified = FirebaseAuth.instance.currentUser?.emailVerified ?? false;
+    if (verified && mounted && _verifyState == 'waiting') {
+      await _reservePendingUsername(FirebaseAuth.instance.currentUser!);
+      _verifyTimer?.cancel();
+      _set(() => _verifyState = 'verified');
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _verifyTimer?.cancel();
     for (final c in [_name, _email, _username, _password, _loginId]) {
       c.dispose();
     }
@@ -266,34 +291,6 @@ class _LoginPageState extends State<LoginPage> {
           () => _error = l.t(
             'यह यूज़रनेम पहले से लिया हुआ है',
             'This username is already taken',
-          ),
-        );
-      }
-    });
-  }
-
-  Future<void> _checkVerified(_L l) async {
-    await _run(l, () async {
-      final email = _email.text.trim();
-      final cred = await FirebaseAuth.instance.signInWithEmailAndPassword(
-        email: email,
-        password: _password.text,
-      );
-      await cred.user?.reload();
-      if (cred.user?.emailVerified ?? false) {
-        // यूज़रनेम पक्का करें, फिर सफलता बॉक्स दिखाएँ।
-        await _reservePendingUsername(cred.user!);
-        _verifyTimer?.cancel();
-        _set(() {
-          _verifyState = 'verified';
-          _info = null;
-        });
-      } else {
-        await FirebaseAuth.instance.signOut();
-        _set(
-          () => _error = l.t(
-            'अभी verify नहीं हुआ। लिंक पर क्लिक करें।',
-            'Not verified yet. Please click the link.',
           ),
         );
       }
@@ -675,11 +672,6 @@ class _LoginPageState extends State<LoginPage> {
           '${l.t('यूज़रनेम इस समय तक आपके लिए रखा गया है', 'Your username is held for')}: $timeStr ${l.t('मिनट बाकी', 'min left')}',
           textAlign: TextAlign.center,
           style: const TextStyle(color: _accent, fontSize: 13),
-        ),
-        const SizedBox(height: 14),
-        _primary(
-          l.t('मैंने verify कर लिया', 'I have verified'),
-          () => _checkVerified(l),
         ),
       ];
     }
