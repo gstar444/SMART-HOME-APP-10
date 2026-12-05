@@ -39,7 +39,7 @@ class GlassCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: dark
             ? Colors.white.withValues(alpha: 0.06)
-            : const Color(0xFFF2F6FC).withValues(alpha: 0.9),
+            : const Color(0xFFFFFFFF).withValues(alpha: 0.28),
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(color: _border(context)),
         boxShadow: [
