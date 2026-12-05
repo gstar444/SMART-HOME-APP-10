@@ -61,6 +61,21 @@ class Tr {
   String get deviceName => _t('डिवाइस का नाम', 'Device name');
   String get deviceUrl => _t('ESP32 URL या IP', 'ESP32 URL or IP');
   String get searchDevice => _t('खोजें', 'Search');
+  String get profileEdit => _t('प्रोफ़ाइल बदलें', 'Edit profile');
+  String get fieldName => _t('नाम', 'Name');
+  String get fieldUsername => _t('यूज़रनेम', 'Username');
+  String get usernameTaken => _t(
+    'यह यूज़रनेम किसी और के पास है।',
+    'This username is taken by someone else.',
+  );
+  String get usernameFree =>
+      _t('यह यूज़रनेम उपलब्ध है।', 'This username is available.');
+  String get usernameChecking => _t('जाँच हो रही है…', 'Checking…');
+  String get nameRequiredMsg =>
+      _t('नाम खाली नहीं हो सकता।', 'Name cannot be empty.');
+  String get profileSaved => _t('प्रोफ़ाइल सेव हो गई।', 'Profile saved.');
+  String get cancelLabel => _t('रद्द करें', 'Cancel');
+  String get saveLabel => _t('सेव करें', 'Save');
   String get noTokenSaved => _t(
     'पहले बोर्ड का token सेव करें (Settings → Boards)।',
     'Save the board token first (Settings → Boards).',
