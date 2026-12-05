@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import 'login_page.dart';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
 
@@ -375,7 +378,16 @@ class SettingsPage extends StatelessWidget {
                   tr.hi ? 'लॉग आउट' : 'Log out',
                   style: const TextStyle(color: Colors.red),
                 ),
-                onTap: () => FirebaseAuth.instance.signOut(),
+                onTap: () async {
+                  final nav = Navigator.of(context, rootNavigator: true);
+                  await FirebaseAuth.instance.signOut();
+                  nav.pushAndRemoveUntil(
+                    MaterialPageRoute<void>(
+                      builder: (_) => LoginPage(settings: controller),
+                    ),
+                    (_) => false,
+                  );
+                },
               ),
             ],
           ),
