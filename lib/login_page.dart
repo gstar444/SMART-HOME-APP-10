@@ -170,6 +170,9 @@ class _LoginPageState extends State<LoginPage> {
           );
         });
       }
+      if (user != null && user.emailVerified) {
+        await _reservePendingUsername(user);
+      }
       if (user != null && user.emailVerified && mounted) {
         Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
           MaterialPageRoute<void>(
@@ -224,12 +227,9 @@ class _LoginPageState extends State<LoginPage> {
       final user = cred.user;
       if (user != null) {
         await user.updateDisplayName(name);
-        await FirebaseFirestore.instance
-            .collection('usernames')
-            .doc(username)
-            .set({'uid': user.uid, 'email': email});
+        // यूज़रनेम तब तक रिज़र्व नहीं होता जब तक ईमेल verify न हो।
         await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
-          'username': username,
+          'pendingUsername': username,
         }, SetOptions(merge: true));
         await user.sendEmailVerification();
       }
@@ -399,6 +399,29 @@ class _LoginPageState extends State<LoginPage> {
       if (!mounted) return;
       _set(() => _usernameState = snap.exists ? 'taken' : 'ok');
     });
+  }
+
+  // verify होने के बाद पेंडिंग यूज़रनेम रिज़र्व करें (अगर अभी खाली है, या इसी का है)।
+  Future<void> _reservePendingUsername(User user) async {
+    final db = FirebaseFirestore.instance;
+    final userRef = db.collection('users').doc(user.uid);
+    final snap = await userRef.get();
+    final pending = snap.data()?['pendingUsername'] as String?;
+    if (pending == null || pending.isEmpty) return;
+    final ref = db.collection('usernames').doc(pending);
+    final existing = await ref.get();
+    if (existing.exists && existing.data()?['uid'] != user.uid) {
+      // किसी और ने ले लिया: पेंडिंग हटाएँ, यूज़रनेम न बदलें।
+      await userRef.set({
+        'pendingUsername': FieldValue.delete(),
+      }, SetOptions(merge: true));
+      return;
+    }
+    await ref.set({'uid': user.uid, 'email': user.email});
+    await userRef.set({
+      'username': pending,
+      'pendingUsername': FieldValue.delete(),
+    }, SetOptions(merge: true));
   }
 
   Widget? _usernameSuffix(_L l) {
